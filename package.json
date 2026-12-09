@@ -4,7 +4,8 @@
   "description": "Real-time phishing defense and web forensics Chrome extension",
   "private": true,
   "scripts": {
-    "lint": "eslint *.js"
+    "lint": "eslint *.js test/*.js",
+    "test": "node --test test/*.test.js"
   },
   "devDependencies": {
     "eslint": "^8.57.0"

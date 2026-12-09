@@ -1,10 +1,8 @@
+/* global CyberOpsScoring */
 /**
  * content.js -- injected into every page via manifest.json
- * Listens for RUN_SCAN from popup.js, performs DOM forensics, sends SCAN_RESULT back.
+ * Scoring logic is in scoring.js (loaded first). Listens for RUN_SCAN from popup.js, performs DOM forensics, sends SCAN_RESULT back.
  */
-
-/** Maximum possible Threat Index score. */
-const MAX_SCORE = 100;
 
 (function injectStyles() {
   if (document.getElementById('cyberops-styles')) return;
@@ -43,63 +41,23 @@ const MAX_SCORE = 100;
 })();
 
 function performDeepScan() {
-  const analysis = { score: 0, threats: [], positives: [] };
+  const forms = Array.from(document.querySelectorAll('form'));
+  const links = Array.from(document.querySelectorAll('a[href]'));
 
-  // R1: Password field on a non-HTTPS page (+40, fired at most once per page).
-  if (
-    document.querySelectorAll('input[type="password"]').length > 0 &&
-    window.location.protocol !== 'https:'
-  ) {
-    analysis.threats.push('Insecure password field (HTTP, not HTTPS)');
-    analysis.score += 40;
-  }
-
-  // R2: Form that submits to a cross-origin host (+50 per form).
-  document.querySelectorAll('form').forEach((form) => {
-    const action = form.action || '';
-    if (action.includes('://') && !action.includes(window.location.hostname)) {
-      try {
-        const dest = new URL(action).hostname;
-        analysis.threats.push('Cross-origin form: sends data to ' + dest);
-        analysis.score += 50;
-        form.classList.add('highlight-danger');
-      } catch (_) { /* invalid URL -- skip */ }
-    }
+  // Scoring rules R1-R4 live in scoring.js (unit-tested, see SCORING.md).
+  const result = CyberOpsScoring.scorePage({
+    hasPasswordField: document.querySelectorAll('input[type="password"]').length > 0,
+    protocol: window.location.protocol,
+    hostname: window.location.hostname,
+    formActions: forms.map((f) => f.action || ''),
+    pageText: document.body.innerText,
+    links: links.map((l) => ({ text: l.innerText, href: l.href })),
   });
 
-  // R3: Social-engineering phrases in visible page text (+20 per phrase).
-  const text = document.body.innerText.toLowerCase();
-  const urgencyPhrases = [
-    'verify your identity', 'account locked', 'unauthorized login',
-    'immediate action required', 'security alert', 'urgent',
-    'your account will be suspended', 'click here to confirm',
-    'unusual activity', 'limited time', 'act now',
-  ];
-  urgencyPhrases.forEach((phrase) => {
-    if (text.includes(phrase)) {
-      analysis.threats.push('Social engineering phrase: "' + phrase + '"');
-      analysis.score += 20;
-    }
-  });
+  result.flaggedForms.forEach((i) => forms[i].classList.add('highlight-danger'));
+  result.flaggedLinks.forEach((i) => links[i].classList.add('highlight-danger'));
 
-  // R4: Misleading link -- visible text looks like a domain but differs from href host (+30 per link).
-  document.querySelectorAll('a[href]').forEach((link) => {
-    try {
-      const href = new URL(link.href);
-      const visible = link.innerText.trim().toLowerCase();
-      if (
-        visible.includes('.') && visible.length > 4 &&
-        !href.hostname.includes(visible.replace(/^(https?:\/\/|www\.)/, '').split('/')[0])
-      ) {
-        analysis.threats.push('Misleading link: shows "' + visible.slice(0, 40) + '" but goes to ' + href.hostname);
-        analysis.score += 30;
-        link.classList.add('highlight-danger');
-      }
-    } catch (_) { /* invalid href -- skip */ }
-  });
-
-  // Cap at MAX_SCORE so the Threat Index always stays in the 0-100 range.
-  analysis.score = Math.min(analysis.score, MAX_SCORE);
+  const analysis = { score: result.score, threats: result.threats, positives: [] };
 
   if (analysis.score === 0) {
     if (window.location.protocol === 'https:') analysis.positives.push('Secure HTTPS connection');

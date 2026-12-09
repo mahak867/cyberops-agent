@@ -4,7 +4,7 @@
  * Responsibilities:
  *   1. Receive SCAN_RESULT messages from content.js and persist a rolling
  *      scan history (last 20 entries) to chrome.storage.local.
- *   2. Expose that history so a future history-dashboard page can read it.
+ *   2. History is displayed by history.html/history.js.
  */
 
 const MAX_HISTORY = 20;

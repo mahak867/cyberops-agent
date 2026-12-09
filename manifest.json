@@ -14,9 +14,10 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["content.js"]
+      "js": ["scoring.js", "content.js"]
     }
   ],
+  "options_page": "history.html",
   "background": {
     "service_worker": "background.js"
   }

@@ -62,3 +62,8 @@ scanBtn.addEventListener('click', async () => {
     log('Cannot scan this page (browser or extension page).');
   }
 });
+
+document.getElementById('historyLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  chrome.tabs.create({ url: chrome.runtime.getURL('history.html') });
+});
