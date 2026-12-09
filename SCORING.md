@@ -6,14 +6,14 @@ This document describes every rule that contributes to the **Threat Index** scor
 
 ## Scoring Rules
 
-All rules are evaluated by `performDeepScan()` in [`content.js`](./content.js). Each rule adds a fixed number of points to the score. Rules are **additive** — the final score is the sum of all triggered rules.
+All rules are evaluated by `scorePage()` in [`scoring.js`](./scoring.js) (called from `performDeepScan()` in `content.js`; run `npm test` for the unit tests). Each rule adds a fixed number of points to the score. Rules are **additive** — the final score is the sum of all triggered rules.
 
 | # | Rule | Points added | Code location |
 |---|------|:---:|---|
-| R1 | Password field present on a non-HTTPS page (fired **at most once** per page) | **+40** | `content.js` — password field check |
-| R2 | Form submits to a cross-origin host | **+50** | `content.js` — cross-origin form check |
-| R3 | Social-engineering phrase found in page text | **+20** (per phrase) | `content.js` — urgency phrase list |
-| R4 | Misleading link (visible text shows a domain that differs from `href` host) | **+30** (per link) | `content.js` — misleading link check |
+| R1 | Password field present on a non-HTTPS page (fired **at most once** per page) | **+40** | `scoring.js` — `scoreInsecurePassword` |
+| R2 | Form submits to a cross-origin host | **+50** | `scoring.js` — `scoreCrossOriginForms` |
+| R3 | Social-engineering phrase found in page text | **+20** (per phrase) | `scoring.js` — `scorePhrases` |
+| R4 | Misleading link (visible text shows a domain that differs from `href` host) | **+30** (per link) | `scoring.js` — `scoreMisleadingLinks` |
 
 ### Recognised social-engineering phrases (R3)
 
