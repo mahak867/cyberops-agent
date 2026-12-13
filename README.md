@@ -129,8 +129,11 @@ CyberOps Agent requests only what it needs. For the full per-permission justific
 ### Setup
 
 ```bash
-npm install   # installs ESLint dev dependency
-npm run lint  # lint all JS files
+npm install       # installs ESLint and Playwright dev dependencies
+npm run lint      # lint all JS files
+npm test          # unit tests for the scoring rules
+npx playwright install chromium   # once, for the browser test
+npm run test:e2e  # loads the extension into Chromium, scans a phishing and a clean test page, checks the overlay and scan history
 ```
 
 ### Reloading After Changes

@@ -46,3 +46,26 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  e2e:
+    name: Extension in Chromium
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Load the extension and scan test pages
+        run: npm run test:e2e
